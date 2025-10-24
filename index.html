@@ -1,0 +1,389 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Garment Production Tracking System</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+</head>
+<body>
+    <!-- Login Screen -->
+    <div id="loginScreen" class="login-container">
+        <div class="login-card card">
+            <div class="card__body">
+                <div class="login-header">
+                    <h2>Garment Production System</h2>
+                    <p>Please sign in to continue</p>
+                </div>
+                <form id="loginForm" class="login-form">
+                    <div class="form-group">
+                        <label for="username" class="form-label">Username</label>
+                        <input type="text" id="username" class="form-control" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="password" class="form-label">Password</label>
+                        <input type="password" id="password" class="form-control" required>
+                    </div>
+                    <button type="submit" class="btn btn--primary btn--full-width">Sign In</button>
+                </form>
+                <div class="demo-credentials">
+                    <p><strong>Demo Credentials:</strong></p>
+                    <p>Admin: admin/admin123</p>
+                    <p>Manager: manager/manager123</p>
+                    <p>Worker: worker1/worker123</p>
+                    <p>QC Inspector: qc_inspector/qc123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Main Application -->
+    <div id="mainApp" class="main-app hidden">
+        <!-- Header -->
+        <header class="app-header">
+            <div class="header-content">
+                <div class="header-left">
+                    <button id="sidebarToggle" class="btn btn--outline">
+                        <i class="fas fa-bars"></i>
+                    </button>
+                    <h1 class="app-title">Production Tracker</h1>
+                </div>
+                <div class="header-right">
+                    <div class="notification-bell">
+                        <i class="fas fa-bell"></i>
+                        <span id="notificationCount" class="notification-badge hidden">0</span>
+                    </div>
+                    <div class="user-menu">
+                        <span id="currentUser"></span>
+                        <button id="logoutBtn" class="btn btn--outline btn--sm">Logout</button>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Sidebar -->
+        <nav id="sidebar" class="sidebar">
+            <div class="sidebar-content">
+                <div class="nav-item" data-view="dashboard">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>Dashboard</span>
+                </div>
+                <div class="nav-item admin-only manager-only" data-view="orders">
+                    <i class="fas fa-shopping-cart"></i>
+                    <span>Orders</span>
+                </div>
+                <div class="nav-item admin-only manager-only" data-view="customers">
+                    <i class="fas fa-users"></i>
+                    <span>Customers</span>
+                </div>
+                <div class="nav-item admin-only manager-only" data-view="materials">
+                    <i class="fas fa-boxes"></i>
+                    <span>Materials</span>
+                </div>
+                <div class="nav-item admin-only manager-only" data-view="workers">
+                    <i class="fas fa-user-hard-hat"></i>
+                    <span>Workers</span>
+                </div>
+                <div class="nav-item" data-view="production">
+                    <i class="fas fa-cogs"></i>
+                    <span>Production</span>
+                </div>
+                <div class="nav-item qc-only admin-only" data-view="quality">
+                    <i class="fas fa-clipboard-check"></i>
+                    <span>Quality Control</span>
+                </div>
+                <div class="nav-item" data-view="notifications">
+                    <i class="fas fa-bell"></i>
+                    <span>Notifications</span>
+                </div>
+            </div>
+        </nav>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard View -->
+            <div id="dashboardView" class="view active">
+                <div class="view-header">
+                    <h2>Dashboard</h2>
+                </div>
+                <div class="stats-grid">
+                    <div class="stat-card card">
+                        <div class="card__body">
+                            <div class="stat-icon">
+                                <i class="fas fa-shopping-cart"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalOrders">0</h3>
+                                <p>Total Orders</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="card__body">
+                            <div class="stat-icon">
+                                <i class="fas fa-cogs"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="activeProduction">0</h3>
+                                <p>Active Production</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="card__body">
+                            <div class="stat-icon">
+                                <i class="fas fa-users"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="totalWorkers">0</h3>
+                                <p>Total Workers</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="stat-card card">
+                        <div class="card__body">
+                            <div class="stat-icon">
+                                <i class="fas fa-exclamation-triangle"></i>
+                            </div>
+                            <div class="stat-content">
+                                <h3 id="lowStock">0</h3>
+                                <p>Low Stock Items</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="charts-grid">
+                    <div class="chart-container card" style="position: relative; height: 400px;">
+                        <div class="card__body">
+                            <h3>Production Status</h3>
+                            <canvas id="productionChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container card" style="position: relative; height: 400px;">
+                        <div class="card__body">
+                            <h3>Quality Control Results</h3>
+                            <canvas id="qualityChart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Orders View -->
+            <div id="ordersView" class="view">
+                <div class="view-header">
+                    <h2>Orders Management</h2>
+                    <button id="addOrderBtn" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Add Order
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Order ID</th>
+                                    <th>Customer</th>
+                                    <th>Order Date</th>
+                                    <th>Delivery Date</th>
+                                    <th>Status</th>
+                                    <th>Total Amount</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ordersTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Customers View -->
+            <div id="customersView" class="view">
+                <div class="view-header">
+                    <h2>Customers Management</h2>
+                    <button id="addCustomerBtn" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Add Customer
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Customer ID</th>
+                                    <th>Name</th>
+                                    <th>Email</th>
+                                    <th>Phone</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="customersTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Materials View -->
+            <div id="materialsView" class="view">
+                <div class="view-header">
+                    <h2>Materials & Inventory</h2>
+                    <button id="addMaterialBtn" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Add Material
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Material ID</th>
+                                    <th>Name</th>
+                                    <th>Quantity</th>
+                                    <th>Unit</th>
+                                    <th>Reorder Level</th>
+                                    <th>Cost per Unit</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="materialsTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Workers View -->
+            <div id="workersView" class="view">
+                <div class="view-header">
+                    <h2>Workers Management</h2>
+                    <button id="addWorkerBtn" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Add Worker
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Worker ID</th>
+                                    <th>Name</th>
+                                    <th>Role</th>
+                                    <th>Shift</th>
+                                    <th>Email</th>
+                                    <th>Status</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="workersTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Production View -->
+            <div id="productionView" class="view">
+                <div class="view-header">
+                    <h2>Production Tracking</h2>
+                    <button id="addProductionBtn" class="btn btn--primary admin-only manager-only">
+                        <i class="fas fa-plus"></i> Add Production
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>Production ID</th>
+                                    <th>Order ID</th>
+                                    <th>Garment Type</th>
+                                    <th>Quantity</th>
+                                    <th>Assigned Worker</th>
+                                    <th>Status</th>
+                                    <th>Progress</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="productionTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Quality Control View -->
+            <div id="qualityView" class="view">
+                <div class="view-header">
+                    <h2>Quality Control</h2>
+                    <button id="addQCBtn" class="btn btn--primary">
+                        <i class="fas fa-plus"></i> Add QC Record
+                    </button>
+                </div>
+                <div class="table-container card">
+                    <div class="card__body">
+                        <table class="data-table">
+                            <thead>
+                                <tr>
+                                    <th>QC ID</th>
+                                    <th>Production ID</th>
+                                    <th>Defect Count</th>
+                                    <th>Status</th>
+                                    <th>Checked By</th>
+                                    <th>Check Date</th>
+                                    <th>Remarks</th>
+                                    <th>Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="qualityTableBody">
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Notifications View -->
+            <div id="notificationsView" class="view">
+                <div class="view-header">
+                    <h2>Notifications</h2>
+                    <button id="markAllReadBtn" class="btn btn--outline">
+                        <i class="fas fa-check-double"></i> Mark All Read
+                    </button>
+                </div>
+                <div class="notifications-container card">
+                    <div class="card__body">
+                        <div id="notificationsList">
+                            <!-- Notifications will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Modal Container -->
+    <div id="modalContainer" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle"></h3>
+                <button id="closeModal" class="btn btn--outline btn--sm">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <div class="modal-body" id="modalBody">
+                <!-- Modal content will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Alert Container -->
+    <div id="alertContainer" class="alert-container">
+        <!-- Alerts will be shown here -->
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>

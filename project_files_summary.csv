@@ -1,0 +1,11 @@
+File Name,Type,Description,Size (lines),Purpose
+index.html,Frontend,Main HTML file with all UI components,500+,User interface and forms
+style.css,Frontend,Complete CSS styling with modern design,1000+,Visual design and responsive layout
+app.js,Frontend,JavaScript application logic,1500+,Frontend functionality and API calls
+app.py,Backend,Main Flask application with all API endpoints,600+,Server-side logic and database operations
+requirements.txt,Backend,Python dependencies,5,Package management
+config.py,Backend,Configuration settings,30,Application configuration
+run.py,Backend,Startup script with initialization,80,Easy application launcher
+run.bat,Backend,Windows batch file,4,Windows launcher
+run.sh,Backend,Linux/Mac shell script,3,Unix launcher
+README.md,Documentation,Complete setup and usage guide,300+,Documentation and instructions

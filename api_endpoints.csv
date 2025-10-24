@@ -1,0 +1,30 @@
+Method,Endpoint,Description,Access Level,Parameters
+POST,/api/login,User authentication,Public,"username, password"
+POST,/api/logout,User logout,Authenticated,None
+GET,/api/user/profile,Get user profile,Authenticated,None
+GET,/api/customers,List customers,Authenticated,None
+POST,/api/customers,Add customer,Admin/Manager,"name, email, phone, address"
+PUT,/api/customers/<id>,Update customer,Admin/Manager,"name, email, phone, address"
+DELETE,/api/customers/<id>,Delete customer,Admin,None
+GET,/api/orders,List orders,Authenticated,None
+POST,/api/orders,Create order,Admin/Manager,"customer_id, delivery_date, garment_type, quantity, total_amount"
+PUT,/api/orders/<id>,Update order,Admin/Manager,"status, delivery_date, total_amount"
+GET,/api/orders/<id>/status,Get order status,Authenticated,None
+GET,/api/materials,List materials,Authenticated,None
+POST,/api/materials,Add material,Admin/Manager,"name, quantity, unit, reorder_level, cost_per_unit, supplier"
+PUT,/api/materials/<id>,Update material,Admin/Manager,"quantity, reorder_level, cost_per_unit"
+GET,/api/materials/low-stock,Get low stock items,Authenticated,None
+GET,/api/workers,List workers,Authenticated,None
+POST,/api/workers,Add worker,Admin/Manager,"name, role, shift, email, phone, hire_date"
+PUT,/api/workers/<id>,Update worker,Admin/Manager,"name, role, shift, status"
+GET,/api/production,List productions,Authenticated,None
+POST,/api/production,Create production,Admin/Manager,"order_id, garment_type, quantity, start_date, assigned_worker_id"
+PUT,/api/production/<id>,Update production,Authenticated,"status, current_stage, end_date"
+GET,/api/qc,List QC records,Authenticated,None
+POST,/api/qc,Add QC record,Admin/Manager/QC,"production_id, defect_count, qc_status, remarks"
+GET,/api/notifications,Get notifications,Authenticated,None
+PUT,/api/notifications/<id>/read,Mark as read,Authenticated,None
+PUT,/api/notifications/mark-all-read,Mark all as read,Authenticated,None
+GET,/api/analytics/dashboard,Dashboard metrics,Authenticated,None
+GET,/api/analytics/production,Production analytics,Authenticated,None
+GET,/api/analytics/quality,Quality analytics,Authenticated,None
